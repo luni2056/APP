@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LUNI App - Login</title>
+  <meta name="viewport"
+  content="width=device-width,initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #810f28, #ff781e);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 350px;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    .password-container {
+      position: relative;
+    }
+
+    .password-container input {
+      padding-right: 40px;
+    }
+
+    .toggle-eye {
+      position: absolute;
+      right: 10px;
+      top: 55%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: #ff921e;
+      border: none;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0f4c81;
+    }
+
+    .forgot {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .forgot a {
+      color: #1e90ff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .signup {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .signup a {
+      color: #1e90ff;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>LUNI App</h2>
+  <p>Enter your credentials</p>
+
+  <form onsubmit="login(event)">
+    
+    <input type="email" id="email" placeholder="Enter Email" required>
+
+    <div class="password-container">
+      <input type="password" id="password" placeholder="Enter Password" required>
+      <span class="toggle-eye" onclick="togglePassword()">👁</span>
+    </div>
+
+    <button type="submit" id="loginBtn">Login</button>
+
+  </form>
+
+  <div class="forgot">
+    <a href="#" onclick="forgotPassword();return false;">Forgot Password?</a>
+  </div>
+
+  <div class="signup">
+    Don't have an account? 
+    <a onclick="goToSignup()">Sign Up</a>
+  </div>
+</div>
+
+<script>
+  const client = window.supabase.createClient(
+    "https://ffpzoyclqutfzjxmakdq.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmcHpveWNscXV0ZnpqeG1ha2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MzkwMjQsImV4cCI6MjA4NzIxNTAyNH0.pQE3hv_uWgXG_SAzN9n3UE9tqNfJabyH-8aGkaCvRu0"
+  );
+
+  function togglePassword() {
+    const pass = document.getElementById("password");
+    pass.type = pass.type === "password" ? "text" : "password";
+  }
+
+  async function login(event) {
+    event.preventDefault();
+
+    const btn = document.getElementById("loginBtn");
+    btn.disabled = true;
+    btn.innerText = "Logging in...";
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const { error } = await client.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      alert("Invalid credentials");
+      btn.disabled = false;
+      btn.innerText = "Login";
+      return;
+    }
+
+    localStorage.setItem("email", email);
+
+    const { error: otpError } = await client.auth.signInWithOtp({
+      email: email
+    });
+
+    if (otpError) {
+      alert("Error sending OTP. Please try again later.");
+      btn.disabled = false;
+      btn.innerText = "Login";
+      return;
+    }
+
+    window.location.href = "otp.html";
+  }
+
+  async function forgotPassword() {
+    const email = document.querySelector('input[type="email"]').value;
+
+    if (!email) {
+      alert("Please enter your email first");
+      return;
+    }
+
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: "https://singular-sherbet-35be3f.netlify.app/reset.html"
+    });
+
+    if (error) {
+      alert(error.message);
+    } else {
+      alert("Password reset email sent!");
+    }
+  }
+
+  function goToSignup() {
+    window.location.href = "signup.html";
+  }
+</script>
+
+</body>
+</html>
